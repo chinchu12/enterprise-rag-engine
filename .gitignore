@@ -1,0 +1,25 @@
+
+# Python virtual environment
+.venv/
+
+# Python temporary files
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secret credentials
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Mac system files
+.DS_Store
+
+# Local databases and logs
+*.db
+*.log
+
+# Local model storage
+models/
+qdrant_storage/
