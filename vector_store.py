@@ -57,6 +57,8 @@ def save_chunks(chunks):
                 }
             )
         )
+      # Remove old chunks from this PDF before indexing
+    delete_chunks_by_source(chunks[0]["source"])
 
     # Save the embeddings and their source details
     client.upsert(
@@ -97,4 +99,53 @@ def search_chunks(query, top_k=3):
         }
         for point in results.points
     ]
+
+
+def delete_chunks_by_source(filename):
+    if not filename.strip():
+        return
+
+    client.delete(
+        collection_name=COLLECTION_NAME,
+        points_selector=models.FilterSelector(
+            filter=models.Filter(
+                must=[
+                    models.FieldCondition(
+                        key="source",
+                        match=models.MatchValue(
+                            value=filename
+                        )
+                    )
+                ]
+            )
+        ),
+        wait=True
+    )
+
+
+
+def list_indexed_documents():
+    documents = set()
+    offset = None
+
+    while True:
+        points, offset = client.scroll(
+            collection_name=COLLECTION_NAME,
+            limit=100,
+            offset=offset,
+            with_payload=["source"],
+            with_vectors=False,
+        )
+
+        for point in points:
+            source = point.payload.get("source")
+
+            if source:
+                documents.add(source)
+
+        if offset is None:
+            break
+
+    return sorted(documents)
+
 

@@ -178,3 +178,41 @@ Initial demonstration results:
 These results demonstrate basic functionality.
 They do not establish production-level accuracy,
 faithfulness, security, or scalability.
+
+
+---
+
+## PDF Document Management
+
+The application supports managing documents stored
+in the local Qdrant vector database.
+
+### Features
+
+- View all indexed PDF documents in Streamlit
+- Replace existing chunks when re-indexing a PDF
+- Delete indexed PDFs using a document selector
+- Require confirmation before document deletion
+- Preserve other indexed documents during deletion
+
+### Re-indexing Test
+
+A regression test is provided in:
+
+    check_pdf_reindex.py
+
+To run the test, stop Streamlit first:
+
+    python check_pdf_reindex.py
+
+The test verifies that updating a document removes
+its outdated chunks.
+
+### Current Limitations
+
+This is a single-user local implementation.
+Document operations are based on filenames.
+
+Production deployment would require authentication,
+document ownership checks, stronger document IDs,
+and safer transactional replacement of documents.

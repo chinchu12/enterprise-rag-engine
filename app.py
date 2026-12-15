@@ -1,10 +1,15 @@
 
 import streamlit as st
 import pymupdf
-from chunker import chunk_pages
-from vector_store import save_chunks, search_chunks
-from pdf_rag import answer_pdf_question
 
+from chunker import chunk_pages
+from vector_store import (
+    save_chunks,
+    search_chunks,
+    list_indexed_documents,
+    delete_chunks_by_source,
+)
+from pdf_rag import answer_pdf_question
 
 
 # --------------------------------------------------
@@ -55,7 +60,10 @@ with st.sidebar:
     st.write("✅ Gemma 3 Local LLM")
 
     st.divider()
-    st.caption("Built with Python, Streamlit and Ollama")
+
+    st.caption(
+        "Built with Python, Streamlit and Ollama"
+    )
 
 
 # --------------------------------------------------
@@ -72,7 +80,9 @@ uploaded_pdf = st.file_uploader(
 if uploaded_pdf is not None:
 
     if uploaded_pdf.size > 10 * 1024 * 1024:
-        st.error("Please upload a PDF smaller than 10 MB.")
+        st.error(
+            "Please upload a PDF smaller than 10 MB."
+        )
 
     else:
         try:
@@ -105,16 +115,20 @@ if uploaded_pdf is not None:
                 st.info(
                     f"Created {len(chunks)} document chunks!"
                 )
-                
+
                 # Save PDF chunks to Qdrant
-                if chunks and st.button("📚 Index PDF in Qdrant"):
-                    with st.spinner("Saving document embeddings..."):
+                if chunks and st.button(
+                    "📚 Index PDF in Qdrant"
+                ):
+                    with st.spinner(
+                        "Saving document embeddings..."
+                    ):
                         count = save_chunks(chunks)
 
                     st.success(
-                        f"Successfully saved {count} chunks to Qdrant!"
+                        f"Successfully saved {count} "
+                        "chunks to Qdrant!"
                     )
-                
 
                 # Preview extracted PDF page
                 page_number = st.selectbox(
@@ -124,15 +138,21 @@ if uploaded_pdf is not None:
 
                 st.text_area(
                     "Extracted text",
-                    value=page_texts[page_number - 1][:3000],
+                    value=page_texts[
+                        page_number - 1
+                    ][:3000],
                     height=220,
                     disabled=True
                 )
 
                 # Preview first chunk
                 if chunks:
-                    with st.expander("Preview first chunk"):
-                        st.write(chunks[0]["text"])
+                    with st.expander(
+                        "Preview first chunk"
+                    ):
+                        st.write(
+                            chunks[0]["text"]
+                        )
 
                         st.caption(
                             f"Source: {chunks[0]['source']} "
@@ -146,25 +166,31 @@ if uploaded_pdf is not None:
                 )
 
         except Exception as error:
-            st.error(f"Could not process PDF: {error}")
+            st.error(
+                f"Could not process PDF: {error}"
+            )
 
 
 # --------------------------------------------------
-# PDF SEMANTIC SEARCH
+# 6. PDF SEMANTIC SEARCH
 # --------------------------------------------------
 
 st.subheader("🔎 Search Uploaded PDFs")
 
 pdf_question = st.text_input(
     "Ask something about your indexed PDFs:",
-    placeholder="How does the author approach testing?",
+    placeholder=(
+        "How does the author approach testing?"
+    ),
     key="pdf_search_question"
 )
 
 if st.button("🔍 Search PDF Chunks"):
 
     if not pdf_question.strip():
-        st.warning("Please enter a question.")
+        st.warning(
+            "Please enter a question."
+        )
 
     else:
         with st.spinner("Searching Qdrant..."):
@@ -175,65 +201,80 @@ if st.button("🔍 Search PDF Chunks"):
                 )
 
                 if not results:
-                    st.warning("No indexed chunks found.")
+                    st.warning(
+                        "No indexed chunks found."
+                    )
 
                 else:
                     st.success(
-                        f"Found {len(results)} matching chunks!"
+                        f"Found {len(results)} "
+                        "matching chunks!"
                     )
 
                     for index, result in enumerate(
-                        results, start=1
+                        results,
+                        start=1
                     ):
                         with st.expander(
                             f"Result {index} | "
                             f"{result['source']} | "
                             f"Page {result['page']}"
                         ):
-                            st.write(result["text"])
+                            st.write(
+                                result["text"]
+                            )
+
                             st.caption(
                                 f"Similarity score: "
                                 f"{result['score']:.3f}"
                             )
 
             except Exception as error:
-                st.error(f"Search failed: {error}")
-
-
+                st.error(
+                    f"Search failed: {error}"
+                )
 
 
 # --------------------------------------------------
-# AI QUESTION ANSWERING FROM UPLOADED PDFs
+# 7. AI QUESTION ANSWERING FROM UPLOADED PDFs
 # --------------------------------------------------
 
 if st.button("🤖 Ask AI About PDF"):
 
     if not pdf_question.strip():
-        st.warning("Please enter a PDF question first.")
+        st.warning(
+            "Please enter a PDF question first."
+        )
 
     else:
-        with st.spinner("Gemma 3 is reading your PDF..."):
-
+        with st.spinner(
+            "Gemma 3 is reading your PDF..."
+        ):
             try:
-                answer = answer_pdf_question(pdf_question)
+                answer = answer_pdf_question(
+                    pdf_question
+                )
 
                 st.subheader("🤖 AI Answer")
                 st.write(answer)
 
             except Exception as error:
-                st.error(f"PDF RAG error: {error}")
-
+                st.error(
+                    f"PDF RAG error: {error}"
+                )
 
 
 # --------------------------------------------------
-# 6. USER QUESTION
+# 8. USER QUESTION — ORIGINAL RAG PIPELINE
 # --------------------------------------------------
 
 with st.form("question_form"):
 
     question = st.text_input(
         "Ask your question:",
-        placeholder="How many holidays do staff get?"
+        placeholder=(
+            "How many holidays do staff get?"
+        )
     )
 
     submit = st.form_submit_button(
@@ -243,24 +284,111 @@ with st.form("question_form"):
 
 
 # --------------------------------------------------
-# 7. AI ANSWER GENERATION
+# 9. AI ANSWER GENERATION
 # --------------------------------------------------
 
 if submit:
 
     if not question.strip():
-        st.warning("Please enter a question.")
+        st.warning(
+            "Please enter a question."
+        )
 
     else:
-        with st.spinner("Searching company knowledge..."):
-
+        with st.spinner(
+            "Searching company knowledge..."
+        ):
             try:
                 answer = load_rag()(question)
 
-                st.success("Answer generated!")
+                st.success(
+                    "Answer generated!"
+                )
 
                 st.subheader("AI Answer")
                 st.write(answer)
 
             except Exception as error:
-                st.error(f"Error: {error}")
+                st.error(
+                    f"Error: {error}"
+                )
+
+
+# --------------------------------------------------
+# 10. DOCUMENT MANAGEMENT
+# --------------------------------------------------
+
+st.divider()
+
+st.subheader("📁 Indexed PDF Documents")
+
+try:
+    indexed_documents = list_indexed_documents()
+
+    if indexed_documents:
+
+        st.success(
+            f"{len(indexed_documents)} "
+            "indexed document(s) found."
+        )
+
+        # Display all indexed PDFs
+        for filename in indexed_documents:
+            st.write(f"📄 {filename}")
+
+        st.divider()
+
+        # -----------------------------------------
+        # DELETE PDF FEATURE
+        # -----------------------------------------
+
+        st.subheader("🗑️ Delete Indexed PDF")
+
+        selected_pdf = st.selectbox(
+            "Select a PDF to delete",
+            options=indexed_documents
+        )
+
+        st.warning(
+            "Deleting a PDF will remove all "
+            "its indexed chunks from Qdrant."
+        )
+
+        # Require confirmation before deletion
+        confirm_delete = st.checkbox(
+            f"I understand that deleting "
+            f"{selected_pdf} will remove "
+            "its indexed chunks."
+        )
+
+        # Disable button until user confirms
+        if st.button(
+            "🗑️ Delete Selected PDF",
+            disabled=not confirm_delete,
+            type="primary"
+        ):
+
+            try:
+                with st.spinner(
+                    "Deleting PDF from Qdrant..."
+                ):
+                    delete_chunks_by_source(
+                        selected_pdf
+                    )
+
+                st.rerun()
+
+            except Exception as error:
+                st.error(
+                    f"Could not delete PDF: {error}"
+                )
+
+    else:
+        st.info(
+            "No PDF documents have been indexed yet."
+        )
+
+except Exception as error:
+    st.error(
+        f"Could not load indexed documents: {error}"
+    )
