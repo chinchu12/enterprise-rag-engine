@@ -86,3 +86,95 @@ sample documents. These results are not a production benchmark.
 - Retrieval quality monitoring
 - Permission-aware document search
 - Docker-based deployment
+
+
+
+---
+
+## PDF RAG Pipeline
+
+The application includes a local, production-style
+Retrieval-Augmented Generation (RAG) pipeline for
+question answering over uploaded PDF documents.
+
+### Features
+
+- PDF upload and text extraction with PyMuPDF
+- Overlapping text chunking with source and page metadata
+- Dense embeddings using Sentence Transformers
+- Persistent local vector storage with Qdrant
+- Hybrid retrieval using BM25 and semantic search
+- Query rewriting and Reciprocal Rank Fusion (RRF)
+- Cross-encoder reranking of retrieved passages
+- Grounded answer generation using Gemma 3 via Ollama
+- Source references in generated answers
+- Basic abstention handling for unsupported questions
+- Automated evaluation with supported and unsupported questions
+
+### Architecture
+
+PDF Upload
+    |
+    v
+Text Extraction + Chunking
+    |
+    v
+Embeddings + Qdrant
+    |
+    v
+User Question
+    |
+    v
+Query Rewriting
+    |
+    v
+BM25 + Semantic Retrieval
+    |
+    v
+Reciprocal Rank Fusion
+    |
+    v
+Cross-Encoder Reranking
+    |
+    v
+Gemma 3 (Ollama)
+    |
+    v
+Answer + Retrieved Sources
+
+### Run Locally
+
+Install dependencies:
+
+    pip install -r requirements.txt
+
+Install Ollama and make sure the `gemma3:4b` model
+is available locally.
+
+Start the application:
+
+    streamlit run app.py
+
+Upload a PDF, index its content in Qdrant, and ask
+questions about the document.
+
+### Evaluation
+
+The project includes a starter evaluation dataset:
+
+    evaluations/pdf_eval_cases.json
+
+To run the automated evaluation, stop Streamlit
+first to avoid simultaneous access to Qdrant Local:
+
+    python evaluate_pdf_rag.py
+
+Initial demonstration results:
+
+- 3 test questions
+- 3 tests passed
+- 100% pass rate on this small dataset
+
+These results demonstrate basic functionality.
+They do not establish production-level accuracy,
+faithfulness, security, or scalability.

@@ -1,0 +1,29 @@
+
+{
+  "test_cases": [
+    {
+      "id": 1,
+      "question": "How does the author approach testing a feature?",
+      "answerable": true,
+      "expected_source": "OnlineDoctor_Recording_Sticky_Notes.pdf",
+      "expected_page": 1,
+      "expected_keywords": [
+        "breaks",
+        "affected",
+        "know"
+      ]
+    },
+    {
+      "id": 2,
+      "question": "What is the company's maternity leave policy?",
+      "answerable": false,
+      "expected_answer": "I don't know based on the provided documents."
+    },
+    {
+      "id": 3,
+      "question": "What is the company's reimbursement policy?",
+      "answerable": false,
+      "expected_answer": "I don't know based on the provided documents."
+    }
+  ]
+}
