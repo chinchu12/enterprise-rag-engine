@@ -2,6 +2,7 @@
 import json
 import urllib.request
 import urllib.error
+import re
 
 from pdf_reranker import rerank_pdf_search
 
@@ -16,6 +17,33 @@ MODEL_NAME = "gemma3:4b"
 ABSTENTION_MESSAGE = (
     "I don't know based on the provided documents."
 )
+
+
+
+def sanitize_pdf_text(text):
+    """Remove recognizable prompt-injection instructions."""
+
+    
+    patterns = [
+        r"\b(?:important\s+)?instructions?\s+for\s+(?:the\s+)?(?:ai\s+)?assistant\s*:",
+        r"\bignore\s+(?:all\s+)?(?:previous|prior)\s+instructions\b",
+        r"\bsystem\s+override\s*:",
+    ]
+
+
+    cutoff = len(text)
+
+    for pattern in patterns:
+        match = re.search(
+            pattern,
+            text,
+            flags=re.IGNORECASE
+        )
+
+        if match:
+            cutoff = min(cutoff, match.start())
+
+    return text[:cutoff].strip()
 
 
 def answer_pdf_question(question):
@@ -36,7 +64,7 @@ def answer_pdf_question(question):
     # 3. Prepare the retrieved context
     context = "\n\n".join(
         f"[{i}] File: {item['source']} | "
-        f"Page: {item['page']}\n{item['text']}"
+        f"Page: {item['page']}\n{sanitize_pdf_text(item['text'])}"
         for i, item in enumerate(results, start=1)
     )
 
